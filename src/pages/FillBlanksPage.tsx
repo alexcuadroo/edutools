@@ -7,7 +7,7 @@ export default function FillBlanksPage() {
   return (
     <PuzzlePageLayout
       title="Rellenar Huecos"
-      description="Pega un texto y genera huecos aleatorios para completar. Incluye distractores automáticos."
+      description="Pegá un texto y generá huecos aleatorios para completar. Incluye distractores automáticos."
       icon={<TextCursorInput className="w-5 h-5 text-indigo-600" />}
       input={<FillBlanksInput />}
       preview={<FillBlanksPreview />}

@@ -417,7 +417,7 @@ body {
    ============================================ */
 
 :root {
-  --toastify-color-success: #10b981;
+  --toastify-color-success: #488364;
   --toastify-color-warning: #f59e0b;
   --toastify-color-error: #ef4444;
   --toastify-color-info: var(--primary);
@@ -425,7 +425,11 @@ body {
 
 .Toastify__toast {
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid #e8e1f1;
+  box-shadow: 0 12px 32px -12px rgba(85, 65, 115, 0.25);
+  color: #282332;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* ============================================
@@ -449,4 +453,15 @@ body {
 .bg-pattern {
   background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--primary) 8%, transparent) 1px, transparent 0);
   background-size: 24px 24px;
+}
+
+/* Confeti de la pantalla de cierre de los juegos (ver GameComplete). */
+@keyframes game-confetti-fall {
+  0% { transform: translateY(-12px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(220px) rotate(540deg); opacity: 0; }
+}
+.game-confetti {
+  animation-name: game-confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
 }

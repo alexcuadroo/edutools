@@ -7,7 +7,7 @@ export default function MemoryPage() {
   return (
     <PuzzlePageLayout
       title="Memoria"
-      description="Genera juegos de memoria con pares de palabras y definiciones. Juega online o descarga el PDF."
+      description="Generá juegos de memoria con pares de palabras y definiciones. Jugá online o descargá el PDF."
       icon={<Layers className="w-5 h-5 text-indigo-600" />}
       input={<MemoryInput />}
       preview={<MemoryPreview />}

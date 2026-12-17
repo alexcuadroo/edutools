@@ -7,7 +7,7 @@ export default function HangmanPage() {
   return (
     <PuzzlePageLayout
       title="Adivina la Palabra"
-      description="Genera juegos de adivinar palabras personalizadas. Ingresa palabras con definiciones y descarga el PDF."
+      description="Generá juegos de adivinar palabras personalizadas. Ingresá palabras con definiciones y descargá el PDF."
       icon={<Heart className="w-5 h-5 text-indigo-600" />}
       input={<HangmanInput />}
       preview={<HangmanPreview />}

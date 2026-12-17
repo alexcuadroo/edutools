@@ -42,7 +42,7 @@ export default function SavePuzzleButton({ type, title, data }: SavePuzzleButton
     <button
       onClick={handleClick}
       disabled={loading}
-      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors border border-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-700 hover:bg-gray-50 transition-colors border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bookmark className="w-4 h-4" />}
       {loading ? "Guardando..." : "Guardar"}

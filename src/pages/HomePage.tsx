@@ -101,7 +101,7 @@ export default function HomePage() {
 
   return (
     <div className="pb-6 pt-1 sm:pt-3">
-      <section className="home-hero relative isolate overflow-hidden rounded-[1.75rem] px-5 pt-6 sm:rounded-[2rem] sm:px-10 sm:pt-8 lg:px-12" aria-labelledby="home-title">
+      <section className="home-hero relative isolate overflow-hidden rounded-[1.75rem] px-5 pt-6 sm:rounded-4xl sm:px-10 sm:pt-8 lg:px-12" aria-labelledby="home-title">
         <DitheringBackground paused={animationPaused} />
         <div className="pointer-events-none absolute inset-0 bg-[#fbfaf8]/45 bg-[linear-gradient(90deg,rgba(251,250,248,0.9),rgba(251,250,248,0.55)_38%,transparent_75%)] lg:bg-transparent" aria-hidden="true" />
         <div className="relative flex items-center justify-end gap-4">
@@ -114,7 +114,7 @@ export default function HomePage() {
             <h1 id="home-title" className="text-[clamp(3.6rem,7.5vw,6.25rem)] font-[850] leading-[0.98] tracking-[-0.065em] text-[#282332]">
               Aprender,<br /><span className="relative inline-block text-brand">jugando<svg className="absolute -bottom-3 left-0 h-3 w-full text-brand" viewBox="0 0 240 12" fill="none" aria-hidden="true"><path d="M2 9C55 1 154 0 237 5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span>
             </h1>
-            <p className="mt-8 max-w-[23rem] text-pretty text-base leading-relaxed text-[#696273] sm:text-lg">Creá actividades que tus alumnos quieran jugar.</p>
+            <p className="mt-8 max-w-92 text-pretty text-base leading-relaxed text-[#696273] sm:text-lg">Creá actividades que tus alumnos quieran jugar.</p>
             <a href="#actividades" className="mt-7 inline-flex min-h-12 items-center justify-center gap-4 rounded-xl bg-primary px-5 text-sm font-extrabold text-white no-underline transition-all hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_6px_24px_#7053a730]">Crear una actividad <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </div>
 

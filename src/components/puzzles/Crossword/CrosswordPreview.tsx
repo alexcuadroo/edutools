@@ -10,12 +10,17 @@ import { Eye, Share2, Loader2 } from "lucide-react";
 import { savePuzzle, buildPlayUrl } from "@/lib/share/api";
 import { cwGridToPlayData } from "@/lib/share/types";
 import { toast } from "react-toastify";
+import { SolutionToggle } from "@/components/ui/SolutionToggle";
+import CrosswordGame from "@/components/playable/CrosswordGame";
+import { TryAsStudent } from "@/components/puzzles/shared/PreviewShell";
+import { playDataToCWWords, playDataToCWNumbers } from "@/lib/share/types";
 
 export default function CrosswordPreview() {
   const { crosswordResult, crosswordTitle } = usePuzzleStore();
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [sharing, setSharing] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
   const grid = crosswordResult;
 
   const handleShare = async () => {
@@ -36,13 +41,12 @@ export default function CrosswordPreview() {
 
   if (!grid) return null;
 
-  const cellSize = Math.min(36, 280 / grid.cols);
   const across = grid.words.filter((w) => w.direction === "across");
   const down = grid.words.filter((w) => w.direction === "down");
 
   return (
     <div className="space-y-6">
-      <Card className="overflow-x-auto">
+      <Card>
         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <h2 className="text-lg font-semibold text-gray-900">Previsualización</h2>
           <div className="flex items-center gap-2">
@@ -54,7 +58,7 @@ export default function CrosswordPreview() {
             <button
               onClick={handleShare}
               disabled={sharing}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors border border-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-hover transition-colors border border-primary font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {sharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
               {sharing ? "Generando..." : "Compartir"}
@@ -81,12 +85,18 @@ export default function CrosswordPreview() {
           </div>
         </div>
 
+        <div className="mb-4 flex justify-end">
+          <SolutionToggle checked={showSolution} onChange={setShowSolution} />
+        </div>
+
         <div className="preview-document flex justify-center bg-white">
           <div
+            className="w-full"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${grid.cols}, ${cellSize}px)`,
-              gap: 0,
+              maxWidth: grid.cols * 40,
+              gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+              containerType: "inline-size",
             }}
           >
             {grid.grid.map((row, r) =>
@@ -99,18 +109,17 @@ export default function CrosswordPreview() {
                     key={`${r}-${c}`}
                     className="flex items-center justify-center font-mono select-none relative"
                     style={{
-                      width: cellSize,
-                      height: cellSize,
+                      aspectRatio: "1",
                       backgroundColor: isBlack ? "#e5e5e5" : "white",
                       border: "1px solid #ddd",
-                      fontSize: cellSize * 0.55,
+                      fontSize: `${55 / grid.cols}cqw`,
                     }}
                   >
-                    {!isBlack && cell}
+                    {!isBlack && showSolution && cell}
                     {!isBlack && num !== undefined && (
                       <span
                         className="absolute top-0 left-0.5 leading-none"
-                        style={{ fontSize: cellSize * 0.3 }}
+                        style={{ fontSize: `${28 / grid.cols}cqw` }}
                       >
                         {num}
                       </span>
@@ -122,6 +131,13 @@ export default function CrosswordPreview() {
           </div>
         </div>
       </Card>
+
+      <TryAsStudent>
+        {(() => {
+          const play = cwGridToPlayData(grid, crosswordTitle);
+          return <CrosswordGame grid={play.g} rows={play.r} cols={play.c} words={playDataToCWWords(play)} numbers={playDataToCWNumbers(play)} />;
+        })()}
+      </TryAsStudent>
 
       <div className="grid sm:grid-cols-2 gap-6">
         {across.length > 0 && (

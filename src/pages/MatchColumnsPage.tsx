@@ -7,7 +7,7 @@ export default function MatchColumnsPage() {
   return (
     <PuzzlePageLayout
       title="Relacionar Columnas"
-      description="Genera juegos de relacionar palabras con sus definiciones. Ingresa los pares y descarga el PDF."
+      description="Generá juegos de relacionar palabras con sus definiciones. Ingresá los pares y descargá el PDF."
       icon={<Link className="w-5 h-5 text-indigo-600" />}
       input={<MatchColumnsInput />}
       preview={<MatchColumnsPreview />}

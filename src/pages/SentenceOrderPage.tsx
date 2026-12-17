@@ -7,7 +7,7 @@ export default function SentenceOrderPage() {
   return (
     <PuzzlePageLayout
       title="Ordenar Oración"
-      description="Genera oraciones desordenadas para que los estudiantes las ordenen correctamente."
+      description="Generá oraciones desordenadas para que los estudiantes las ordenen correctamente."
       icon={<ListOrdered className="w-5 h-5 text-indigo-600" />}
       input={<SentenceOrderInput />}
       preview={<SentenceOrderPreview />}

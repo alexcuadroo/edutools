@@ -1,14 +1,15 @@
-import { useState, startTransition, addTransitionType } from "react";
+import { startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ExampleButton from "@/components/ui/ExampleButton";
 import { wordleGenerator } from "@/lib/puzzles/wordle/generator";
 import { usePuzzleStore } from "@/store/puzzle-store";
+import { useDraft } from "@/hooks/useDraft";
 
 export default function WordleInput() {
   const { setWordleResult, setWordleTitle } = usePuzzleStore();
-  const [title, setTitle] = useState("");
-  const [entries, setEntries] = useState("");
+  const [title, setTitle] = useDraft("wordle:title", "");
+  const [entries, setEntries] = useDraft("wordle:entries", "");
 
   const generate = () => {
     const words = entries
@@ -50,15 +51,6 @@ export default function WordleInput() {
           }}
         />
       </div>
-      <label className="block text-sm font-medium text-gray-700">
-        Título (opcional)
-        <input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className="input-field mt-1.5 w-full rounded-lg border border-gray-300 px-3.5 py-2.5 outline-none"
-          placeholder="Ej: Ciencias naturales"
-        />
-      </label>
       <label htmlFor="wordle-entries" className="block text-sm font-medium text-gray-700">
         Palabras y pistas
         <textarea
@@ -74,7 +66,16 @@ export default function WordleInput() {
           Formato: <code>PALABRA: Pista</code>. La pista es opcional.
         </span>
       </label>
-      <Button onClick={generate}>Generar juego</Button>
+      <label className="block text-sm font-medium text-gray-700">
+        Título (opcional)
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          className="input-field mt-1.5 w-full rounded-lg border border-gray-300 px-3.5 py-2.5 outline-none"
+          placeholder="Ej: Ciencias naturales"
+        />
+      </label>
+      <Button onClick={generate}>Generar</Button>
     </section>
   );
 }

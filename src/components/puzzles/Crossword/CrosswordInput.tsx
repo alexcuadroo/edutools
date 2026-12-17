@@ -1,10 +1,11 @@
-import { useState, startTransition, addTransitionType } from "react";
+import { startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import { usePuzzleStore } from "@/store/puzzle-store";
 import { crosswordGenerator } from "@/lib/puzzles/crossword/generator";
 import type { CWGrid } from "@/lib/puzzles/crossword/types";
 import Button from "@/components/ui/Button";
 import ExampleButton from "@/components/ui/ExampleButton";
+import { useDraft } from "@/hooks/useDraft";
 
 export default function CrosswordInput() {
   const {
@@ -14,8 +15,8 @@ export default function CrosswordInput() {
     setLoading,
   } = usePuzzleStore();
 
-  const [wordsText, setWordsText] = useState("");
-  const [title, setTitle] = useState("");
+  const [wordsText, setWordsText] = useDraft("crossword:wordsText", "");
+  const [title, setTitle] = useDraft("crossword:title", "");
 
   const handleGenerate = () => {
     const lines = wordsText
@@ -38,7 +39,7 @@ export default function CrosswordInput() {
 
     if (items.length < 3) {
       toast.warning(
-        "Ingresa al menos 3 palabras con pistas (formato: PALABRA: pista)"
+        "Ingresá al menos 3 palabras con pistas (formato: PALABRA: pista)"
       );
       return;
     }

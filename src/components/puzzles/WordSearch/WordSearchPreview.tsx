@@ -12,6 +12,10 @@ import { Eye, Share2, Loader2 } from "lucide-react";
 import { savePuzzle, buildPlayUrl } from "@/lib/share/api";
 import { wsGridToPlayData } from "@/lib/share/types";
 import { toast } from "react-toastify";
+import { SolutionToggle } from "@/components/ui/SolutionToggle";
+import WordSearchGame from "@/components/playable/WordSearchGame";
+import { TryAsStudent } from "@/components/puzzles/shared/PreviewShell";
+import { playDataToWSWords } from "@/lib/share/types";
 
 function getSolutionCells(grid: WSGrid): Set<string> {
   const cells = new Set<string>();
@@ -42,6 +46,7 @@ export default function WordSearchPreview() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [sharing, setSharing] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
   const grid = wordSearchResult;
 
   const handleShare = async () => {
@@ -63,11 +68,10 @@ export default function WordSearchPreview() {
   if (!grid) return null;
 
   const solutionCells = getSolutionCells(grid);
-  const cellSize = Math.min(36, 280 / grid.size);
 
   return (
     <div className="space-y-6">
-      <Card className="overflow-x-auto">
+      <Card>
         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <h2 className="text-lg font-semibold text-gray-900">Previsualización</h2>
           <div className="flex items-center gap-2">
@@ -79,7 +83,7 @@ export default function WordSearchPreview() {
             <button
               onClick={handleShare}
               disabled={sharing}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors border border-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-hover transition-colors border border-primary font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {sharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
               {sharing ? "Generando..." : "Compartir"}
@@ -106,12 +110,18 @@ export default function WordSearchPreview() {
           </div>
         </div>
 
+        <div className="mb-4 flex justify-end">
+          <SolutionToggle checked={showSolution} onChange={setShowSolution} />
+        </div>
+
         <div className="preview-document flex justify-center bg-white">
           <div
+            className="w-full"
             style={{
               display: "grid",
-              gridTemplateColumns: `repeat(${grid.size}, ${cellSize}px)`,
-              gap: 0,
+              maxWidth: grid.size * 36,
+              gridTemplateColumns: `repeat(${grid.size}, minmax(0, 1fr))`,
+              containerType: "inline-size",
             }}
           >
             {grid.grid.map((row, r) =>
@@ -120,10 +130,9 @@ export default function WordSearchPreview() {
                   key={`${r}-${c}`}
                   className="flex items-center justify-center font-mono border border-gray-200 select-none"
                   style={{
-                    width: cellSize,
-                    height: cellSize,
-                    fontSize: cellSize * 0.55,
-                    backgroundColor: solutionCells.has(`${r},${c}`) ? "#dbeafe" : "white",
+                    aspectRatio: "1",
+                    fontSize: `${55 / grid.size}cqw`,
+                    backgroundColor: showSolution && solutionCells.has(`${r},${c}`) ? "#ede7f5" : "white",
                   }}
                 >
                   {cell}
@@ -133,6 +142,10 @@ export default function WordSearchPreview() {
           </div>
         </div>
       </Card>
+
+      <TryAsStudent>
+        <WordSearchGame grid={grid.grid} size={grid.size} words={playDataToWSWords(wsGridToPlayData(grid, wordSearchTitle))} />
+      </TryAsStudent>
 
       <Card>
         <h2 className="text-lg font-semibold text-gray-900 mb-3">Palabras a buscar</h2>

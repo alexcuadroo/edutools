@@ -1,4 +1,4 @@
-import { useRef, useState, startTransition, addTransitionType } from "react";
+import { useRef, startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import { Bot, Clipboard, FileUp, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -7,6 +7,7 @@ import { roscoGenerator } from "@/lib/puzzles/rosco/generator";
 import { ROSCO_LETTERS, type RoscoEntry, type RoscoRule } from "@/lib/puzzles/rosco/types";
 import { parseRoscoCsv, ROSCO_LLM_PROMPT } from "@/lib/puzzles/rosco/csv";
 import { usePuzzleStore } from "@/store/puzzle-store";
+import { useDraft } from "@/hooks/useDraft";
 
 const EXAMPLE_ANSWERS: Record<string, [string, string, RoscoRule]> = {
   A: ["ÁRBOL", "Planta de tronco leñoso.", "starts-with"], B: ["BIBLIOTECA", "Lugar donde se guardan libros.", "starts-with"], C: ["CÉLULA", "Unidad básica de los seres vivos.", "starts-with"], D: ["DEMOCRACIA", "Forma de gobierno elegida por la ciudadanía.", "starts-with"], E: ["ECOSISTEMA", "Conjunto de seres vivos y su ambiente.", "starts-with"], F: ["FOTOSÍNTESIS", "Proceso con el que las plantas producen alimento.", "starts-with"], G: ["GEOMETRÍA", "Rama de las matemáticas que estudia las formas.", "starts-with"], H: ["HISTORIA", "Estudio de los hechos del pasado.", "starts-with"], I: ["IMÁN", "Objeto que atrae ciertos metales.", "starts-with"], J: ["JÚPITER", "Planeta más grande del sistema solar.", "starts-with"], K: ["KILÓMETRO", "Unidad de longitud equivalente a mil metros.", "starts-with"], L: ["LITERATURA", "Arte de expresarse mediante las palabras.", "starts-with"], M: ["MATERIA", "Todo lo que tiene masa y ocupa espacio.", "starts-with"], N: ["NÚCLEO", "Parte central de una célula o átomo.", "starts-with"], O: ["OCÉANO", "Gran extensión de agua salada.", "starts-with"], P: ["PLANETA", "Cuerpo celeste que gira alrededor de una estrella.", "starts-with"], Q: ["QUÍMICA", "Ciencia que estudia la materia y sus cambios.", "starts-with"], R: ["RECICLAJE", "Proceso de transformar residuos para reutilizarlos.", "starts-with"], S: ["SISTEMA SOLAR", "Conjunto formado por el Sol y los cuerpos que lo orbitan.", "starts-with"], T: ["TEOREMA", "Proposición matemática demostrable.", "starts-with"], U: ["UNIVERSO", "Totalidad del espacio, tiempo y materia.", "starts-with"], V: ["VOLCÁN", "Abertura terrestre que expulsa lava.", "starts-with"], W: ["WATT", "Unidad de potencia eléctrica.", "starts-with"], X: ["TEXTO", "Conjunto ordenado de enunciados; contiene la X.", "contains"], Y: ["YACIMIENTO", "Lugar donde se encuentra un recurso natural.", "starts-with"], Z: ["ZOOLOGÍA", "Ciencia que estudia los animales.", "starts-with"],
@@ -18,13 +19,15 @@ function emptyEntries(): RoscoEntry[] {
 
 export default function RoscoInput() {
   const { setRoscoResult, setRoscoTitle, setLoading } = usePuzzleStore();
-  const [entries, setEntries] = useState<RoscoEntry[]>(emptyEntries);
-  const [title, setTitle] = useState("");
-  const [minutes, setMinutes] = useState("3");
-  const [seconds, setSeconds] = useState("0");
-  const [csvText, setCsvText] = useState("");
-  const [importOpen, setImportOpen] = useState(false);
+  const [entries, setEntries] = useDraft<RoscoEntry[]>("rosco:entries", emptyEntries);
+  const [title, setTitle] = useDraft("rosco:title", "");
+  const [minutes, setMinutes] = useDraft("rosco:minutes", "3");
+  const [seconds, setSeconds] = useDraft("rosco:seconds", "0");
+  const [csvText, setCsvText] = useDraft("rosco:csvText", "");
+  const [importOpen, setImportOpen] = useDraft("rosco:importOpen", false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const completedCount = entries.filter((entry) => entry.answer.trim() && entry.clue.trim()).length;
 
   const updateEntry = (index: number, field: keyof Omit<RoscoEntry, "letter">, value: string) => {
     setEntries((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, [field]: value } : entry));
@@ -108,7 +111,7 @@ export default function RoscoInput() {
           <input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleFileChange} className="sr-only" aria-label="Seleccionar archivo CSV" />
           <button type="button" onClick={() => fileInputRef.current?.click()} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"><FileUp className="h-4 w-4" aria-hidden="true" /> Cargar CSV</button>
           <button type="button" onClick={() => setImportOpen((open) => !open)} aria-expanded={importOpen} aria-controls="rosco-csv-import" className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50"><Clipboard className="h-4 w-4" aria-hidden="true" /> Pegar CSV</button>
-          <button type="button" onClick={copyLlmPrompt} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white hover:bg-violet-700"><Sparkles className="h-4 w-4" aria-hidden="true" /> Prompt para LLM</button>
+          <button type="button" onClick={copyLlmPrompt} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-primary hover:bg-brand-100"><Sparkles className="h-4 w-4" aria-hidden="true" /> Prompt para LLM</button>
           <ExampleButton onClick={handleExample} />
         </div>
       </div>
@@ -132,10 +135,16 @@ export default function RoscoInput() {
         </label>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-medium text-gray-700">Letras</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${completedCount === entries.length ? "bg-emerald-50 text-emerald-700" : "bg-brand-50 text-primary"}`}>
+          {completedCount} de {entries.length} completas
+        </span>
+      </div>
+      <div className="-mt-3 max-h-[28rem] overflow-auto rounded-lg border border-gray-200">
         <table className="w-full min-w-[720px] text-left text-sm">
           <caption className="sr-only">Entradas del rosco por letra</caption>
-          <thead className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wide"><tr><th scope="col" className="p-3">Letra</th><th scope="col" className="p-3">Respuesta</th><th scope="col" className="p-3">Regla</th><th scope="col" className="p-3">Pista</th></tr></thead>
+          <thead className="sticky top-0 z-10 bg-gray-50 text-gray-600 text-xs uppercase tracking-wide"><tr><th scope="col" className="p-3">Letra</th><th scope="col" className="p-3">Respuesta</th><th scope="col" className="p-3">Regla</th><th scope="col" className="p-3">Pista</th></tr></thead>
           <tbody>{entries.map((entry, index) => <tr key={entry.letter} className="border-t border-gray-100">
             <th scope="row" className="p-3 font-bold text-indigo-700">{entry.letter}</th>
             <td className="p-2"><label className="sr-only" htmlFor={`rosco-answer-${entry.letter}`}>Respuesta para la letra {entry.letter}</label><input id={`rosco-answer-${entry.letter}`} value={entry.answer} onChange={(event) => updateEntry(index, "answer", event.target.value)} className="input-field w-full border border-gray-300 rounded-md px-3 py-2 outline-none" /></td>
@@ -144,7 +153,7 @@ export default function RoscoInput() {
           </tr>)}</tbody>
         </table>
       </div>
-      <Button onClick={handleGenerate}>Generar rosco</Button>
+      <Button onClick={handleGenerate}>Generar</Button>
     </section>
   );
 }

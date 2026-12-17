@@ -52,7 +52,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-border bg-surface/85 backdrop-blur-md">
-        <div className={`${location.pathname === "/" ? "max-w-6xl" : "max-w-5xl"} mx-auto px-4 h-16 flex items-center justify-between`}>
+        <div className={`max-w-6xl mx-auto px-4 h-16 flex items-center justify-between`}>
           <Link
             to="/"
             className="flex items-center gap-2 text-lg font-extrabold text-foreground no-underline hover:opacity-80 transition-opacity"

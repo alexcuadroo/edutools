@@ -24,7 +24,7 @@ export default function DownloadDropdown({ groups, align = "right" }: DownloadDr
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors border border-indigo-600"
+        className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-700 hover:bg-gray-50 transition-colors border border-gray-300"
       >
         <Download className="w-4 h-4" />
         Descargar

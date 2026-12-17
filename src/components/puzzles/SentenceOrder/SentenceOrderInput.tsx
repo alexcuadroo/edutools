@@ -1,15 +1,16 @@
-import { useState, startTransition, addTransitionType } from "react";
+import { startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import { usePuzzleStore } from "@/store/puzzle-store";
 import { sentenceOrderGenerator } from "@/lib/puzzles/sentence-order/generator";
 import Button from "@/components/ui/Button";
 import ExampleButton from "@/components/ui/ExampleButton";
+import { useDraft } from "@/hooks/useDraft";
 
 export default function SentenceOrderInput() {
   const { setSentenceOrderResult, setSentenceOrderTitle, setLoading } = usePuzzleStore();
 
-  const [sentencesText, setSentencesText] = useState("");
-  const [title, setTitle] = useState("");
+  const [sentencesText, setSentencesText] = useDraft("sentenceOrder:sentencesText", "");
+  const [title, setTitle] = useDraft("sentenceOrder:title", "");
 
   const handleGenerate = () => {
     const lines = sentencesText
@@ -18,7 +19,7 @@ export default function SentenceOrderInput() {
       .filter((l) => l.length > 0);
 
     if (lines.length === 0) {
-      toast.warning("Ingresa al menos una oración");
+      toast.warning("Ingresá al menos una oración");
       return;
     }
 
@@ -53,7 +54,7 @@ export default function SentenceOrderInput() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Configuracion</h2>
+        <h2 className="text-lg font-semibold text-gray-900">Configuración</h2>
         <ExampleButton onClick={handleLoadExample} />
       </div>
 

@@ -1,15 +1,16 @@
-import { useState, startTransition, addTransitionType } from "react";
+import { startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import { usePuzzleStore } from "@/store/puzzle-store";
 import { hangmanGenerator } from "@/lib/puzzles/hangman/generator";
 import Button from "@/components/ui/Button";
 import ExampleButton from "@/components/ui/ExampleButton";
+import { useDraft } from "@/hooks/useDraft";
 
 export default function HangmanInput() {
   const { setHangmanResult, setHangmanTitle, setLoading } = usePuzzleStore();
 
-  const [wordsText, setWordsText] = useState("");
-  const [title, setTitle] = useState("");
+  const [wordsText, setWordsText] = useDraft("hangman:wordsText", "");
+  const [title, setTitle] = useDraft("hangman:title", "");
 
   const handleGenerate = () => {
     const lines = wordsText
@@ -18,7 +19,7 @@ export default function HangmanInput() {
       .filter((l) => l.length > 0);
 
     if (lines.length === 0) {
-      toast.warning("Ingresa al menos una palabra");
+      toast.warning("Ingresá al menos una palabra");
       return;
     }
 
@@ -63,7 +64,7 @@ export default function HangmanInput() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Configuracion</h2>
+        <h2 className="text-lg font-semibold text-gray-900">Configuración</h2>
         <ExampleButton onClick={handleLoadExample} />
       </div>
 

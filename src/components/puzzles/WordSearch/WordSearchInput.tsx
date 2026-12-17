@@ -1,18 +1,19 @@
-import { useState, startTransition, addTransitionType } from "react";
+import { startTransition, addTransitionType } from "react";
 import { toast } from "react-toastify";
 import { usePuzzleStore } from "@/store/puzzle-store";
 import { wordSearchGenerator } from "@/lib/puzzles/word-search/generator";
 import type { WSGrid } from "@/lib/puzzles/word-search/types";
 import Button from "@/components/ui/Button";
 import ExampleButton from "@/components/ui/ExampleButton";
+import { useDraft } from "@/hooks/useDraft";
 
 export default function WordSearchInput() {
   const { setWordSearchWords, setWordSearchResult, setWordSearchTitle, setLoading } =
     usePuzzleStore();
 
-  const [wordsText, setWordsText] = useState("");
-  const [gridSize, setGridSize] = useState(15);
-  const [title, setTitle] = useState("");
+  const [wordsText, setWordsText] = useDraft("wordSearch:wordsText", "");
+  const [gridSize, setGridSize] = useDraft("wordSearch:gridSize", 15);
+  const [title, setTitle] = useDraft("wordSearch:title", "");
 
   const handleGenerate = () => {
     const words = wordsText
@@ -21,7 +22,7 @@ export default function WordSearchInput() {
       .filter((w) => w.length >= 2 && w.length <= 20);
 
     if (words.length < 3) {
-      toast.warning("Ingresa al menos 3 palabras");
+      toast.warning("Ingresá al menos 3 palabras");
       return;
     }
 

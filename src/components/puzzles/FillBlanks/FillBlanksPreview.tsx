@@ -8,8 +8,10 @@ import { fillBlanksGenerator } from "@/lib/puzzles/fill-blanks/generator";
 import { generateFillBlanksPDF } from "@/lib/pdf/fill-blanks";
 import { savePuzzle, buildPlayUrl } from "@/lib/share/api";
 import { fillBlanksResultToPlayData } from "@/lib/share/types";
-import { Eye, Share2, Loader2 } from "lucide-react";
+import { Eye, MousePointerClick, Share2, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
+import FillBlanksGame from "@/components/playable/FillBlanksGame";
+import { TryAsStudent } from "@/components/puzzles/shared/PreviewShell";
 
 export default function FillBlanksPreview() {
   const { fillBlanksResult, setFillBlanksResult, fillBlanksTitle } = usePuzzleStore();
@@ -46,9 +48,6 @@ export default function FillBlanksPreview() {
         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Previsualización</h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Haz clic en una palabra para añadir o quitar un hueco
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-600">
@@ -62,7 +61,7 @@ export default function FillBlanksPreview() {
             <button
               onClick={handleShare}
               disabled={sharing}
-              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors border border-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-hover transition-colors border border-primary font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {sharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
               {sharing ? "Generando..." : "Compartir"}
@@ -92,7 +91,11 @@ export default function FillBlanksPreview() {
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-4 leading-relaxed">
+        <p className="mb-3 flex items-start gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-[#4b3d66]">
+          <MousePointerClick className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>Tocá una palabra subrayada para convertirla en hueco. Tocá un hueco para volver a mostrar la palabra.</span>
+        </p>
+        <div className="bg-gray-50 rounded-lg p-4 leading-loose">
           {fillBlanksResult.tokens.map((token) => {
             const isBlank = fillBlanksResult.blanks.some(
               (b) => b.tokenIndex === token.index
@@ -116,30 +119,40 @@ export default function FillBlanksPreview() {
               return (
                 <button
                   key={token.index}
+                  type="button"
                   onClick={() => handleToggleBlank(token.index)}
-                  className="inline-block min-w-12 px-2 py-0.5 mx-0.5 bg-indigo-100 border-2 border-dashed border-indigo-400 rounded text-indigo-600 font-medium cursor-pointer hover:bg-indigo-200 transition-colors"
+                  aria-label={`Hueco: ${token.value}. Tocá para quitarlo`}
+                  className="inline-block min-w-12 px-2 py-0.5 mx-0.5 bg-brand-100 border-2 border-dashed border-primary/60 rounded text-primary font-semibold cursor-pointer hover:bg-brand-200 transition-colors"
                 >
-                  _____
+                  {token.value}
                 </button>
               );
             }
 
+            if (!isClickable) return <span key={token.index}>{token.value}</span>;
+
             return (
-              <span
+              <button
                 key={token.index}
-                onClick={() => isClickable && handleToggleBlank(token.index)}
-                className={`${
-                  isClickable
-                    ? "cursor-pointer hover:bg-yellow-100 hover:underline rounded px-0.5 transition-colors"
-                    : ""
-                }`}
+                type="button"
+                onClick={() => handleToggleBlank(token.index)}
+                className="cursor-pointer rounded px-0.5 underline decoration-brand-200 decoration-dotted decoration-2 underline-offset-4 transition-colors hover:bg-brand-100 hover:decoration-primary"
               >
                 {token.value}
-              </span>
+              </button>
             );
           })}
         </div>
       </Card>
+
+      {fillBlanksResult.blanks.length > 0 && (
+        <TryAsStudent>
+          {(() => {
+            const play = fillBlanksResultToPlayData(fillBlanksResult, fillBlanksTitle);
+            return <FillBlanksGame key={play.b.map((b) => b.i).join(",")} text={play.txt} blanks={play.b.map((b) => ({ tokenIndex: b.i, word: b.w }))} options={play.o} />;
+          })()}
+        </TryAsStudent>
+      )}
 
       {fillBlanksResult.blanks.length > 0 && (
         <Card>

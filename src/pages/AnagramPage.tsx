@@ -7,7 +7,7 @@ export default function AnagramPage() {
   return (
     <PuzzlePageLayout
       title="Anagrama"
-      description="Genera anagramas personalizados. Ingresa palabras con definiciones y descarga el PDF."
+      description="Generá anagramas personalizados. Ingresá palabras con definiciones y descargá el PDF."
       icon={<Shuffle className="w-5 h-5 text-indigo-600" />}
       input={<AnagramInput />}
       preview={<AnagramPreview />}
