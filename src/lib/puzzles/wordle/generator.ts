@@ -14,7 +14,7 @@ export function validateWordleInput(input: WordlePuzzleInput): WordleEntry {
 class WordleGenerator implements IPuzzleGenerator<WordleResult> {
   id = "wordle" as const;
   name = "Cadenas de Palabras";
-  description = "Adiviná una palabra de 5 letras en 6 intentos";
+  description = "Adiviná una palabra en 5 intentos";
 
   generate(input: PuzzleInput): PuzzleResult<WordleResult> {
     if (!input.words.length) throw new Error("Ingresá al menos una palabra para el juego.");

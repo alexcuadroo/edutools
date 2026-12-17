@@ -17,6 +17,8 @@ interface WordleGameProps {
   onProgress?: (progress: ProgressSnapshot) => void;
 }
 
+const MAX_GUESSES = 5;
+
 const STATE_CLASS: Record<LetterState, string> = {
   correct: "border-emerald-600 bg-emerald-600 text-white",
   present: "border-amber-500 bg-amber-500 text-white",
@@ -56,7 +58,7 @@ export default function WordleGame({ words, title, onProgress }: WordleGameProps
   const answer = normalizeWordleWord(current.word);
   const wordLength = answer.length;
   const won = guesses.some((guess) => guess.word === answer);
-  const roundFinished = won || guesses.length === 6;
+  const roundFinished = won || guesses.length === MAX_GUESSES;
   const allFinished = roundFinished && round === words.length - 1;
 
   const keyboard = useMemo(() => {
@@ -114,7 +116,7 @@ export default function WordleGame({ words, title, onProgress }: WordleGameProps
       setMessage(
         guess === answer
           ? "¡Excelente! Adivinaste la palabra."
-          : guesses.length === 5
+          : guesses.length === MAX_GUESSES - 1
           ? `La palabra era ${answer}.`
           : "Pista actualizada. Probá otra palabra."
       );
@@ -145,7 +147,7 @@ export default function WordleGame({ words, title, onProgress }: WordleGameProps
     <section className="mx-auto max-w-xl space-y-5" aria-labelledby="wordle-game-title">
       <header className="text-center">
         <p className="text-xs font-bold tracking-[0.18em] text-indigo-600 uppercase">
-          Palabra {round + 1} de {words.length} · 6 intentos · {wordLength} letras
+          Palabra {round + 1} de {words.length} · {MAX_GUESSES} intentos · {wordLength} letras
         </p>
         <h1 id="wordle-game-title" className="mt-1 text-2xl font-bold text-slate-950">
           {title || "Cadenas de Palabras"}
@@ -163,7 +165,7 @@ export default function WordleGame({ words, title, onProgress }: WordleGameProps
         role="grid"
         aria-label={`Intentos para la palabra ${round + 1}`}
       >
-        {Array.from({ length: 6 }, (_, row) => (
+        {Array.from({ length: MAX_GUESSES }, (_, row) => (
           <Fragment
             key={row}
             ref={row === guesses.length ? activeRowRef : undefined}
