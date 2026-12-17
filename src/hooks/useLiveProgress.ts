@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ProgressPuzzleType, ProgressSnapshot } from "@/lib/progress/types";
 
-const ADJECTIVES = ["Ágil", "Brillante", "Curioso", "Valiente", "Veloz"];
-const ANIMALS = ["Zorro", "León", "Nutria", "Búho", "Tigre"];
+const ADJECTIVES = ["Ágil", "Brillante", "Curioso", "Valiente", "Veloz", "Astuto", "Sabio", "Alegre", "Audaz", "Tranquilo", "Genial", "Atento"];
+const ANIMALS = ["Zorro", "León", "Nutria", "Búho", "Tigre", "Delfín", "Panda", "Halcón", "Koala", "Lobo", "Pingüino", "Jaguar"];
+// Apodo compartido entre puzzles: el alumno lo elige una sola vez.
+const ALIAS_KEY = "edutools-alias";
 
 function randomAlias() {
-  const pick = (items: string[]) => items[crypto.getRandomValues(new Uint32Array(1))[0]! % items.length]!;
-  return `${pick(ANIMALS)} ${pick(ADJECTIVES)}`;
+  const random = (max: number) => crypto.getRandomValues(new Uint32Array(1))[0]! % max;
+  const pick = (items: string[]) => items[random(items.length)]!;
+  // 144 combinaciones × 90 números: muy poco probable que se repita en una clase.
+  return `${pick(ANIMALS)} ${pick(ADJECTIVES)} ${10 + random(90)}`;
+}
+
+function readSavedAlias(): string | null {
+  try {
+    return localStorage.getItem(ALIAS_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export function useLiveProgress(id: string | undefined, type: ProgressPuzzleType, snapshot: ProgressSnapshot) {
@@ -15,12 +27,13 @@ export function useLiveProgress(id: string | undefined, type: ProgressPuzzleType
     if (!id) return null;
     try {
       const saved = sessionStorage.getItem(`edutools-progress:${id}`);
-      return saved ? JSON.parse(saved) as { participantId: string; alias: string } : { participantId: crypto.randomUUID(), alias: randomAlias() };
+      const participantId = saved ? (JSON.parse(saved) as { participantId: string }).participantId : crypto.randomUUID();
+      return { participantId, alias: readSavedAlias() ?? randomAlias() };
     } catch {
-      return { participantId: crypto.randomUUID(), alias: randomAlias() };
+      return { participantId: crypto.randomUUID(), alias: readSavedAlias() ?? randomAlias() };
     }
   });
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmed, setConfirmed] = useState(() => readSavedAlias() !== null);
   const snapshotRef = useRef(snapshot);
   useEffect(() => {
     snapshotRef.current = snapshot;
@@ -42,11 +55,13 @@ export function useLiveProgress(id: string | undefined, type: ProgressPuzzleType
     const next = { ...identity, alias: alias.trim().slice(0, 40) || identity.alias };
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(next));
+      localStorage.setItem(ALIAS_KEY, next.alias);
     } catch {
       // La sesión puede bloquear storage en navegación privada.
     }
     setIdentity(next);
     setConfirmed(true);
   };
-  return { alias: identity?.alias ?? "", confirmed, confirm };
+  const change = () => setConfirmed(false);
+  return { alias: identity?.alias ?? "", confirmed, confirm, change };
 }

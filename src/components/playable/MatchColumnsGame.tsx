@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
-import { RotateCcw, Trophy, Link } from "lucide-react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
+import { RotateCcw, Link } from "lucide-react";
 import type { ProgressSnapshot } from "@/lib/progress/types";
 
 interface MatchColumnsGameProps {
@@ -136,22 +137,9 @@ export default function MatchColumnsGame({
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Tocá una palabra y después la definición que le corresponde.</GameHint>
 
-      {isComplete && (
-        <div className="text-center py-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200">
-          <Trophy className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-          <p className="text-lg font-bold text-green-700">Felicidades!</p>
-          <p className="text-sm text-green-600 mb-3">
-            Todos los pares emparejados correctamente
-          </p>
-          <button
-            onClick={handleNewGame}
-            className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
-          >
-            Jugar de nuevo
-          </button>
-        </div>
-      )}
+      {isComplete && <GameComplete detail="Emparejaste todas las palabras con su definición." onReplay={handleNewGame} />}
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
         <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
@@ -162,7 +150,7 @@ export default function MatchColumnsGame({
             {errors} {errors === 1 ? "error" : "errores"}
           </span>
         )}
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>

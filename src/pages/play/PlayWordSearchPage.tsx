@@ -65,7 +65,7 @@ export default function PlayWordSearchPage() {
           <ArrowLeft className="w-4 h-4" />
           Volver al inicio
         </Link>
-        {live.confirmed && <StudentAliasBadge alias={live.alias} />}
+        {live.confirmed && <StudentAliasBadge alias={live.alias} onChange={live.change} />}
       </div>
       <WordSearchGame
         grid={decoded.grid}

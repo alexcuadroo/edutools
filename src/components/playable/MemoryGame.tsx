@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
-import { RotateCcw, Trophy, Layers } from "lucide-react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
+import { RotateCcw, Layers } from "lucide-react";
 import type { ProgressSnapshot } from "@/lib/progress/types";
 
 interface MemoryCard {
@@ -25,6 +26,14 @@ function shuffleArray<T>(arr: T[]): T[] {
     [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
+}
+
+// Elige la cantidad de columnas que deja menos huecos en la última fila (ante empate, la mayor).
+function bestColumns(count: number, options: number[]): number {
+  return options.reduce((best, cols) => {
+    const empty = (n: number) => Math.ceil(count / n) * n - count;
+    return empty(cols) <= empty(best) ? cols : best;
+  });
 }
 
 export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemptIncrement, onProgress }: MemoryGameProps) {
@@ -90,6 +99,7 @@ export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemp
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Dá vuelta dos tarjetas: si forman pareja, quedan descubiertas.</GameHint>
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
         <span className="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
@@ -98,7 +108,7 @@ export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemp
         <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
           Pares: {matched.size}/{pairs.length}
         </span>
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>
@@ -112,23 +122,12 @@ export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemp
         </button>
       </div>
 
-      {isComplete && (
-        <div className="text-center py-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200">
-          <Trophy className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-          <p className="text-lg font-bold text-green-700">Felicidades!</p>
-          <p className="text-sm text-green-600 mb-3">
-            Encontraste todos los pares en {moves} movimientos
-          </p>
-          <button
-            onClick={handleReset}
-            className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
-          >
-            Jugar de nuevo
-          </button>
-        </div>
-      )}
+      {isComplete && <GameComplete detail={`Encontraste todos los pares en ${moves} movimientos.`} onReplay={handleReset} />}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div
+        className="mx-auto grid max-w-3xl grid-cols-[repeat(var(--cols-mobile),minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(var(--cols),minmax(0,1fr))] sm:gap-3"
+        style={{ "--cols-mobile": bestColumns(shuffledCards.length, [2, 3]), "--cols": bestColumns(shuffledCards.length, [3, 4, 5, 6]) } as React.CSSProperties}
+      >
         {shuffledCards.map((card) => {
           const isFlipped = flipped.has(card.id) || matched.has(card.pairId);
           const isMatched = matched.has(card.pairId);
@@ -138,7 +137,7 @@ export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemp
               key={card.id}
               onClick={() => handleCardClick(card)}
               disabled={disabled || isMatched}
-              className="aspect-square cursor-pointer disabled:cursor-default"
+              className="aspect-4/3 cursor-pointer disabled:cursor-default"
               style={{ perspective: "600px" }}
             >
               <div
@@ -150,7 +149,7 @@ export default function MemoryGame({ cards, pairs, title, attemptCount, onAttemp
                 }}
               >
                 <div
-                  className="absolute inset-0 rounded-xl flex items-center justify-center border-2 border-indigo-300 bg-linear-to-br from-indigo-600 to-indigo-700 text-white shadow-sm"
+                  className="absolute inset-0 rounded-xl flex items-center justify-center border-2 border-brand-200 bg-linear-to-br from-primary to-primary-hover text-white shadow-sm"
                   style={{ backfaceVisibility: "hidden" }}
                 >
                   <Layers className="w-6 h-6 opacity-30" />

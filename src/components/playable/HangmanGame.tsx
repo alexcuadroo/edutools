@@ -1,5 +1,6 @@
-import { useState, useCallback } from "react";
-import { RotateCcw } from "lucide-react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
 
 interface HangmanGameProps {
   words: { word: string; clue?: string }[];
@@ -9,16 +10,20 @@ interface HangmanGameProps {
   onAttemptIncrement?: () => void;
 }
 
-const ALPHABET = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789".split("");
+const LETTERS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+const DIGITS = "0123456789".split("");
 
 export default function HangmanGame({ words, maxAttempts, title, attemptCount, onAttemptIncrement }: HangmanGameProps) {
   const [currentWordIdx, setCurrentWordIdx] = useState(0);
   const [guessedLetters, setGuessedLetters] = useState<Set<string>>(new Set());
   const [errors, setErrors] = useState(0);
   const [gameStatus, setGameStatus] = useState<"playing" | "won" | "lost">("playing");
+  const [solvedCount, setSolvedCount] = useState(0);
 
   const currentWord = words[currentWordIdx]!;
   const wordLetters = currentWord.word.split("");
+  // Los números solo aparecen si alguna palabra los usa.
+  const keys = useMemo(() => (words.some((w) => /\d/.test(w.word)) ? [...LETTERS, ...DIGITS] : LETTERS), [words]);
 
   const handleGuess = useCallback(
     (letter: string) => {
@@ -38,11 +43,23 @@ export default function HangmanGame({ words, maxAttempts, title, attemptCount, o
         const allRevealed = wordLetters.every((l) => newGuessed.has(l));
         if (allRevealed) {
           setGameStatus("won");
+          setSolvedCount((count) => count + 1);
         }
       }
     },
     [gameStatus, guessedLetters, currentWord, errors, maxAttempts, wordLetters]
   );
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      const key = event.key.toUpperCase();
+      if (keys.includes(key)) handleGuess(key);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [keys, handleGuess]);
 
   const handleNext = useCallback(() => {
     if (currentWordIdx < words.length - 1) {
@@ -58,6 +75,7 @@ export default function HangmanGame({ words, maxAttempts, title, attemptCount, o
     setGuessedLetters(new Set());
     setErrors(0);
     setGameStatus("playing");
+    setSolvedCount(0);
     onAttemptIncrement?.();
   }, [onAttemptIncrement]);
 
@@ -68,20 +86,21 @@ export default function HangmanGame({ words, maxAttempts, title, attemptCount, o
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Adiviná la palabra letra por letra antes de quedarte sin vidas.</GameHint>
+
+      {gameStatus !== "playing" && currentWordIdx === words.length - 1 && (
+        <GameComplete
+          title={solvedCount > 0 ? "¡Terminaste!" : "Fin del juego"}
+          detail={`Adivinaste ${solvedCount} de ${words.length} ${words.length === 1 ? "palabra" : "palabras"}.`}
+          onReplay={handleReset}
+        />
+      )}
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>
-        )}
-        {gameStatus !== "playing" && currentWordIdx < words.length - 1 && (
-          <button
-            onClick={handleNext}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
-          >
-            Siguiente palabra
-          </button>
         )}
         <button
           onClick={handleReset}
@@ -123,21 +142,39 @@ export default function HangmanGame({ words, maxAttempts, title, attemptCount, o
 
         {gameStatus === "won" && (
           <div className="text-center py-3 bg-green-50 rounded-lg border border-green-200">
-            <p className="text-lg font-bold text-green-700">Correcto!</p>
+            <p className="text-lg font-bold text-green-700">¡Correcto!</p>
+            {currentWordIdx < words.length - 1 && (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+              >
+                Siguiente palabra <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
 
         {gameStatus === "lost" && (
           <div className="text-center py-3 bg-red-50 rounded-lg border border-red-200">
             <p className="text-lg font-bold text-red-700">La palabra era: {currentWord.word}</p>
+            {currentWordIdx < words.length - 1 && (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+              >
+                Siguiente palabra <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
       </div>
 
       <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">Caracteres disponibles</h3>
+        <h3 className="text-sm font-semibold text-gray-700 mb-3">Elegí una letra <span className="font-normal text-gray-400">(también podés usar el teclado)</span></h3>
         <div className="grid grid-cols-7 sm:grid-cols-9 gap-2">
-          {ALPHABET.map((letter) => {
+          {keys.map((letter) => {
             const isGuessed = guessedLetters.has(letter);
             const isCorrect = isGuessed && currentWord.word.includes(letter);
             const isWrong = isGuessed && !currentWord.word.includes(letter);

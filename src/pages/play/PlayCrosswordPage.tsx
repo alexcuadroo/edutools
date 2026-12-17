@@ -71,7 +71,7 @@ export default function PlayCrosswordPage() {
           <ArrowLeft className="w-4 h-4" />
           Volver al inicio
         </Link>
-        {live.confirmed && <StudentAliasBadge alias={live.alias} />}
+        {live.confirmed && <StudentAliasBadge alias={live.alias} onChange={live.change} />}
       </div>
       <CrosswordGame
         grid={decoded.grid}

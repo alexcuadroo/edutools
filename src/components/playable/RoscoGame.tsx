@@ -34,6 +34,7 @@ function formatTime(total: number): string {
 export default function RoscoGame({ entries, durationSeconds, title, attemptCount, onAttemptIncrement, onProgress }: RoscoGameProps) {
   const [game, setGame] = useState(() => createRoscoGameState(entries));
   const [remainingSeconds, setRemainingSeconds] = useState(durationSeconds);
+  const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -44,14 +45,14 @@ export default function RoscoGame({ entries, durationSeconds, title, attemptCoun
   const current = entries[game.currentIndex]!;
 
   useEffect(() => {
-    if (paused || ended) return;
+    if (!started || paused || ended) return;
     const interval = window.setInterval(() => setRemainingSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
     return () => window.clearInterval(interval);
-  }, [paused, ended]);
+  }, [started, paused, ended]);
 
   useEffect(() => {
-    if (!ended && !paused) inputRef.current?.focus();
-  }, [game.currentIndex, ended, paused]);
+    if (started && !ended && !paused) inputRef.current?.focus();
+  }, [game.currentIndex, started, ended, paused]);
 
   const totals = useMemo(() => ({
     correct: game.statuses.filter((status) => status === "correct").length,
@@ -103,6 +104,7 @@ export default function RoscoGame({ entries, durationSeconds, title, attemptCoun
       addTransitionType("rosco-restart");
       setGame(createRoscoGameState(entries));
       setRemainingSeconds(durationSeconds);
+      setStarted(true);
       setPaused(false);
       setAnswer("");
       setFeedback("Nueva partida iniciada.");
@@ -120,11 +122,11 @@ export default function RoscoGame({ entries, durationSeconds, title, attemptCoun
           <p className="text-sm text-gray-500">Vuelta {game.round} · {totals.pending} pendientes</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {attemptCount !== undefined && <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">Intento #{attemptCount}</span>}
+          {attemptCount !== undefined && attemptCount > 1 && <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">Intento #{attemptCount}</span>}
           <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${paused ? "bg-amber-100 text-amber-800" : "bg-indigo-50 text-indigo-800"}`} aria-label={paused ? "Cronómetro pausado" : `Tiempo restante ${formatTime(remainingSeconds)}`}>
             <Clock3 className="h-4 w-4" aria-hidden="true" /> {formatTime(remainingSeconds)}
           </span>
-          <button type="button" onClick={() => setPaused((value) => !value)} disabled={ended} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={() => setPaused((value) => !value)} disabled={ended || !started} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">
             {paused ? <CirclePlay className="h-4 w-4" aria-hidden="true" /> : <CirclePause className="h-4 w-4" aria-hidden="true" />}{paused ? "Reanudar" : "Pausar"}
           </button>
           <button type="button" onClick={restart} className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"><RotateCcw className="h-4 w-4" aria-hidden="true" /> Reiniciar</button>
@@ -151,7 +153,15 @@ export default function RoscoGame({ entries, durationSeconds, title, attemptCoun
 
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
           <ViewTransition name="rosco-card">
-            {ended ? (
+            {!started ? (
+              <div key="start" className="space-y-5 text-center">
+                <p className="text-sm text-gray-600">Respondé una palabra por cada letra. Si dudás, decí <strong>pasapalabra</strong> y volvés a ella en la próxima vuelta.</p>
+                <p className="text-3xl font-bold tabular-nums text-indigo-700">{formatTime(durationSeconds)}</p>
+                <button type="button" onClick={() => setStarted(true)} className="cursor-pointer inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-base font-semibold text-white hover:bg-indigo-700">
+                  <CirclePlay className="h-5 w-5" aria-hidden="true" /> Empezar
+                </button>
+              </div>
+            ) : ended ? (
               <div key="ended" className="space-y-5">
                 <div className={`rounded-xl p-4 ${timedOut ? "bg-amber-50 text-amber-900" : "bg-indigo-50 text-indigo-900"}`}>
                   <h2 className="text-xl font-bold">{timedOut ? "Se terminó el tiempo" : "¡Rosco completado!"}</h2>

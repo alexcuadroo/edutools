@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
 import { RotateCcw, CheckCircle } from "lucide-react";
 
 interface SentenceOrderGameProps {
@@ -102,19 +103,12 @@ export default function SentenceOrderGame({ sentences, title, attemptCount, onAt
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Tocá las palabras en el orden correcto para armar la oración.</GameHint>
 
-      {celebration && (
-        <div className="text-center py-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 animate-slide-in-top animate-duration-300">
-          <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-2" />
-          <p className="text-lg font-bold text-green-700">¡Listo!</p>
-          <p className="text-sm text-green-600">
-            Ordenaste ({score}/{sentences.length}) oraciones correctamente
-          </p>
-        </div>
-      )}
+      {celebration && <GameComplete detail={`Ordenaste ${score} de ${sentences.length} oraciones.`} onReplay={handleReset} />}
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>
@@ -122,7 +116,7 @@ export default function SentenceOrderGame({ sentences, title, attemptCount, onAt
         <button
           onClick={handleCheck}
           disabled={userOrder.length !== currentSentence.shuffled.length || checked}
-          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-hover transition-colors disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"
         >
           <CheckCircle className="w-4 h-4" />
           Comprobar

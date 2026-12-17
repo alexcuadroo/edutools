@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { RotateCcw, Trophy } from "lucide-react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
+import { RotateCcw } from "lucide-react";
 import type { PlayableWSWord } from "@/lib/share/types";
 import type { ProgressSnapshot } from "@/lib/progress/types";
 
@@ -119,24 +120,17 @@ export default function WordSearchGame({ grid, size, words, title, attemptCount,
     [selectedCells]
   );
 
-  const cellSize = useMemo(() => Math.min(40, 360 / size), [size]);
-
   return (
     <div className="space-y-6">
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Tocá la primera y la última letra de cada palabra.</GameHint>
 
-      {celebration && (
-        <div className="text-center py-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 animate-slide-in-top animate-duration-300">
-          <Trophy className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
-          <p className="text-lg font-bold text-green-700">Felicidades!</p>
-          <p className="text-sm text-green-600">Encontraste todas las palabras</p>
-        </div>
-      )}
+      {celebration && <GameComplete detail="Encontraste todas las palabras." onReplay={handleReset} />}
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>
@@ -151,12 +145,13 @@ export default function WordSearchGame({ grid, size, words, title, attemptCount,
       </div>
 
       <div className="flex justify-center">
-        <div className="play-board rounded-xl p-3 border border-gray-100 overflow-x-auto">
+        {/* La grilla ocupa el ancho disponible (hasta 40px por casilla) para no desbordar en celulares. */}
+        <div className="play-board w-full rounded-xl p-2 sm:p-3 border border-gray-100" style={{ maxWidth: size * 40 + 26 }}>
           <div
-            className="inline-grid select-none"
+            className="grid w-full select-none"
             style={{
-              gridTemplateColumns: `repeat(${size}, ${cellSize}px)`,
-              gap: 0,
+              gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+              containerType: "inline-size",
             }}
           >
             {grid.map((row, r) =>
@@ -197,9 +192,8 @@ export default function WordSearchGame({ grid, size, words, title, attemptCount,
                     }}
                     className={`flex items-center justify-center font-mono font-bold border border-gray-200 transition-all duration-100 cursor-pointer ${textColor} ${scale}`}
                     style={{
-                      width: cellSize,
-                      height: cellSize,
-                      fontSize: cellSize * 0.5,
+                      aspectRatio: "1",
+                      fontSize: `${50 / size}cqw`,
                       backgroundColor: bgColor,
                     }}
                   >

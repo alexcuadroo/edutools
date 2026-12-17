@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { GameComplete, GameHint } from "@/components/playable/GameComplete";
 import { RotateCcw, CheckCircle, XCircle } from "lucide-react";
 import type { PlayableCWWord } from "@/lib/share/types";
 import type { ProgressSnapshot } from "@/lib/progress/types";
@@ -45,6 +46,17 @@ export default function CrosswordGame({
     Array.from({ length: rows }, () => Array(cols).fill(null))
   );
   const [celebration, setCelebration] = useState(false);
+  // Refs sincrónicos: al escribir rápido llegan varias teclas antes del próximo render.
+  const activeCellRef = useRef<CellPos | null>(null);
+  const userGridRef = useRef(userGrid);
+  const updateActiveCell = (cell: CellPos | null) => {
+    activeCellRef.current = cell;
+    setActiveCell(cell);
+  };
+  const updateUserGrid = (next: (string | null)[][]) => {
+    userGridRef.current = next;
+    setUserGrid(next);
+  };
   const gridRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -77,7 +89,7 @@ export default function CrosswordGame({
     const nr = row + dr;
     const nc = col + dc;
     if (nr < rows && nc < cols && grid[nr]![nc] !== null) {
-      setActiveCell({ row: nr, col: nc });
+      updateActiveCell({ row: nr, col: nc });
     }
   };
 
@@ -87,7 +99,7 @@ export default function CrosswordGame({
     const nr = row + dr;
     const nc = col + dc;
     if (nr >= 0 && nc >= 0 && grid[nr]![nc] !== null) {
-      setActiveCell({ row: nr, col: nc });
+      updateActiveCell({ row: nr, col: nc });
     }
   };
 
@@ -129,7 +141,7 @@ export default function CrosswordGame({
       const wordIdx = findWordAtCell(row, col, otherDir);
       if (wordIdx !== null) setActiveWordIdx(wordIdx);
     } else {
-      setActiveCell({ row, col });
+      updateActiveCell({ row, col });
       const wordIdx = findWordAtCell(row, col, direction);
       if (wordIdx !== null) {
         setActiveWordIdx(wordIdx);
@@ -147,24 +159,24 @@ export default function CrosswordGame({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!activeCell) return;
-    const { row, col } = activeCell;
+    if (!activeCellRef.current) return;
+    const { row, col } = activeCellRef.current;
 
     if (/^[a-zA-ZñÑáéíóúÁÉÍÓÚ]$/.test(e.key)) {
       e.preventDefault();
-      const newGrid = userGrid.map((r) => [...r]);
+      const newGrid = userGridRef.current.map((r) => [...r]);
       newGrid[row]![col] = e.key.toUpperCase();
-      setUserGrid(newGrid);
+      updateUserGrid(newGrid);
       moveToNext(row, col);
       return;
     }
 
     if (e.key === "Backspace") {
       e.preventDefault();
-      if (userGrid[row]![col] !== "") {
-        const newGrid = userGrid.map((r) => [...r]);
+      if (userGridRef.current[row]![col] !== "") {
+        const newGrid = userGridRef.current.map((r) => [...r]);
         newGrid[row]![col] = "";
-        setUserGrid(newGrid);
+        updateUserGrid(newGrid);
       } else {
         moveToPrev(row, col);
       }
@@ -174,25 +186,25 @@ export default function CrosswordGame({
     if (e.key === "ArrowRight") {
       e.preventDefault();
       if (col + 1 < cols && grid[row]![col + 1] !== null) {
-        setActiveCell({ row, col: col + 1 });
+        updateActiveCell({ row, col: col + 1 });
         setDirection("across");
       }
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       if (col - 1 >= 0 && grid[row]![col - 1] !== null) {
-        setActiveCell({ row, col: col - 1 });
+        updateActiveCell({ row, col: col - 1 });
         setDirection("across");
       }
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       if (row + 1 < rows && grid[row + 1]![col] !== null) {
-        setActiveCell({ row: row + 1, col });
+        updateActiveCell({ row: row + 1, col });
         setDirection("down");
       }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (row - 1 >= 0 && grid[row - 1]![col] !== null) {
-        setActiveCell({ row: row - 1, col });
+        updateActiveCell({ row: row - 1, col });
         setDirection("down");
       }
     }
@@ -202,13 +214,13 @@ export default function CrosswordGame({
     const word = words[wordIdx]!;
     setActiveWordIdx(wordIdx);
     setDirection(word.direction);
-    setActiveCell({ row: word.startRow, col: word.startCol });
+    updateActiveCell({ row: word.startRow, col: word.startCol });
     setCellStatus(Array.from({ length: rows }, () => Array(cols).fill(null)));
   };
 
   const handleReset = () => {
-    setUserGrid(grid.map((row) => row.map((cell) => (cell === null ? null : ""))));
-    setActiveCell(null);
+    updateUserGrid(grid.map((row) => row.map((cell) => (cell === null ? null : ""))));
+    updateActiveCell(null);
     setActiveWordIdx(null);
     setCellStatus(Array.from({ length: rows }, () => Array(cols).fill(null)));
     setCelebration(false);
@@ -230,24 +242,19 @@ export default function CrosswordGame({
       {title && (
         <h1 className="text-xl font-bold text-gray-900 text-center">{title}</h1>
       )}
+      <GameHint>Tocá una casilla y escribí. Tocala de nuevo para cambiar entre horizontal y vertical.</GameHint>
 
-      {celebration && (
-        <div className="text-center py-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 animate-slide-in-top animate-duration-300">
-          <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-2" />
-          <p className="text-lg font-bold text-green-700">Crucigrama completado!</p>
-          <p className="text-sm text-green-600">Todas las respuestas son correctas</p>
-        </div>
-      )}
+      {celebration && <GameComplete detail="Todas las respuestas son correctas." onReplay={handleReset} />}
 
       <div className="flex flex-wrap justify-center items-center gap-3 mb-2">
-        {attemptCount !== undefined && (
+        {attemptCount !== undefined && attemptCount > 1 && (
           <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
             Intento #{attemptCount}
           </span>
         )}
         <button
           onClick={handleCheck}
-          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors"
+          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary-hover transition-colors disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"
         >
           <CheckCircle className="w-4 h-4" />
           Comprobar
@@ -342,26 +349,28 @@ export default function CrosswordGame({
             onInput={(e) => {
               const input = e.currentTarget;
               const val = input.value;
-              if (!activeCell || !val) return;
-              const char = val.at(-1)?.toUpperCase();
-              if (char && /^[A-ZÑÁÉÍÓÚ]$/.test(char)) {
-                const { row, col } = activeCell;
-                const newGrid = userGrid.map((r) => [...r]);
+              if (!activeCellRef.current || !val) return;
+              // Puede llegar más de una letra por evento (pegar, autocorrector del celular).
+              for (const raw of val) {
+                const char = raw.toUpperCase();
+                if (!activeCellRef.current || !/^[A-ZÑÁÉÍÓÚ]$/.test(char)) continue;
+                const { row, col } = activeCellRef.current;
+                const newGrid = userGridRef.current.map((r) => [...r]);
                 newGrid[row]![col] = char;
-                setUserGrid(newGrid);
+                updateUserGrid(newGrid);
                 moveToNext(row, col);
               }
               input.value = "";
             }}
             onKeyDown={(e) => {
-              if (!activeCell) return;
-              const { row, col } = activeCell;
+              if (!activeCellRef.current) return;
+              const { row, col } = activeCellRef.current;
               if (e.key === "Backspace") {
                 e.preventDefault();
-                if (userGrid[row]![col] !== "") {
-                  const newGrid = userGrid.map((r) => [...r]);
+                if (userGridRef.current[row]![col] !== "") {
+                  const newGrid = userGridRef.current.map((r) => [...r]);
                   newGrid[row]![col] = "";
-                  setUserGrid(newGrid);
+                  updateUserGrid(newGrid);
                 } else {
                   moveToPrev(row, col);
                 }
